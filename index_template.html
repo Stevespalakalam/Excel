@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sheet1 - Microsoft Excel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Calibri:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
+      font-size: 12px;
+      background: #f2f2f2;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #000;
+    }
+
+    /* ─── TITLE BAR ─────────────────────────────────────── */
+    #title-bar {
+      background: #217346;
+      color: #fff;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      position: relative;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    #title-bar .title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      font-weight: normal;
+    }
+    #title-bar .window-controls {
+      position: absolute;
+      right: 0;
+      display: flex;
+      height: 100%;
+    }
+    #title-bar .window-controls span {
+      width: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+    }
+    #title-bar .window-controls span:hover { background: rgba(255,255,255,0.15); }
+    #title-bar .window-controls span.close:hover { background: #e81123; }
+    #title-bar .quick-access {
+      position: absolute;
+      left: 4px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 100%;
+    }
+    #title-bar .quick-access span {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    #title-bar .quick-access span:hover { background: rgba(255,255,255,0.2); }
+
+    /* ─── RIBBON ─────────────────────────────────────────── */
+    #ribbon {
+      background: #fff;
+      border-bottom: 1px solid #d0d0d0;
+      flex-shrink: 0;
+    }
+    #ribbon-tabs {
+      display: flex;
+      align-items: center;
+      background: #217346;
+      height: 30px;
+      padding-left: 4px;
+    }
+    .tab {
+      color: #fff;
+      font-size: 12px;
+      padding: 0 10px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 2px 2px 0 0;
+    }
+    .tab:hover { background: rgba(255,255,255,0.15); }
+    .tab.active { background: #fff; color: #217346; font-weight: 600; }
+
+    #ribbon-content {
+      background: #fff;
+      padding: 4px 6px 6px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      min-height: 72px;
+      border-bottom: 1px solid #c8c8c8;
+    }
+
+    .ribbon-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 6px;
+      border-right: 1px solid #e0e0e0;
+      height: 64px;
+      justify-content: space-between;
+    }
+    .ribbon-group:last-child { border-right: none; }
+    .ribbon-group-label {
+      font-size: 10px;
+      color: #666;
+      margin-top: 2px;
+      text-align: center;
+    }
+    .ribbon-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .ribbon-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 52px;
+      border-radius: 2px;
+      cursor: pointer;
+      padding: 2px;
+      font-size: 10px;
+      color: #333;
+      border: none;
+      background: none;
+      transition: background 0.1s;
+      user-select: none;
+    }
+    .ribbon-btn:hover { background: #e8e8e8; }
+    .ribbon-btn .icon { font-size: 18px; margin-bottom: 2px; }
+    .ribbon-btn-sm {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 22px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 12px;
+      border: none;
+      background: none;
+      color: #333;
+      transition: background 0.1s;
+    }
+    .ribbon-btn-sm:hover { background: #e8e8e8; }
+    .ribbon-sep { width: 1px; background: #e0e0e0; height: 40px; margin: 0 2px; }
+    
+    .font-select, .font-size-select {
+      border: 1px solid #c8c8c8;
+      background: #fff;
+      padding: 2px 4px;
+      font-size: 11px;
+      height: 22px;
+      cursor: pointer;
+      outline: none;
+      color: #333;
+    }
+    .font-select { width: 110px; }
+    .font-size-select { width: 44px; }
+
+    /* ─── FORMULA BAR ───────────────────────────────────── */
+    #formula-bar {
+      display: flex;
+      align-items: center;
+      height: 24px;
+      background: #fff;
+      border-bottom: 2px solid #c8c8c8;
+      padding: 0 4px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    #name-box {
+      width: 60px;
+      height: 20px;
+      border: 1px solid #a0a0a0;
+      padding: 0 4px;
+      font-size: 12px;
+      text-align: center;
+      outline: none;
+      background: #fff;
+    }
+    #name-box:focus { border-color: #217346; }
+    #formula-bar-sep {
+      height: 16px;
+      width: 1px;
+      background: #c8c8c8;
+    }
+    #fx-icon {
+      color: #555;
+      font-size: 12px;
+      font-style: italic;
+      font-family: 'Times New Roman', serif;
+      padding: 0 4px;
+      cursor: default;
+    }
+    #formula-input {
+      flex: 1;
+      height: 20px;
+      border: none;
+      outline: none;
+      font-size: 12px;
+      padding: 0 4px;
+      background: transparent;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* ─── SPREADSHEET AREA ────────────────────────────── */
+    #spreadsheet-wrapper {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    #spreadsheet-container {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+    }
+    #spreadsheet-container::-webkit-scrollbar { width: 14px; height: 14px; }
+    #spreadsheet-container::-webkit-scrollbar-track { background: #f0f0f0; }
+    #spreadsheet-container::-webkit-scrollbar-thumb { background: #c0c0c0; border: 1px solid #a0a0a0; }
+    #spreadsheet-container::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+    #spreadsheet-container::-webkit-scrollbar-corner { background: #f0f0f0; }
+
+    table {
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    /* Column header row */
+    .col-header {
+      background: #f2f2f2;
+      border-bottom: 1px solid #c0c0c0;
+      border-right: 1px solid #c0c0c0;
+      text-align: center;
+      font-size: 11px;
+      color: #333;
+      font-weight: normal;
+      width: 65px;
+      height: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      cursor: default;
+      user-select: none;
+      padding: 0;
+    }
+    .col-header:first-child {
+      width: 38px;
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      border-right: 1px solid #c0c0c0;
+    }
+    .col-header:hover { background: #ddeedd; }
+    .col-header.selected { background: #217346; color: #fff; }
+
+    /* Row header cells */
+    .row-header {
+      background: #f2f2f2;
+      border-bottom: 1px solid #c0c0c0;
+      border-right: 1px solid #c0c0c0;
+      text-align: center;
+      font-size: 11px;
+      color: #333;
+      font-weight: normal;
+      width: 38px;
+      height: 20px;
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      cursor: default;
+      user-select: none;
+      padding: 0;
+    }
+    .row-header:hover { background: #ddeedd; }
+    .row-header.selected { background: #217346; color: #fff; }
+
+    /* Data cells */
+    td.cell {
+      border-bottom: 1px solid #d0d0d0;
+      border-right: 1px solid #d0d0d0;
+      width: 65px;
+      min-width: 65px;
+      height: 20px;
+      padding: 0 2px;
+      font-size: 12px;
+      font-family: 'Calibri', 'Segoe UI', sans-serif;
+      color: #000;
+      vertical-align: middle;
+      overflow: hidden;
+      white-space: nowrap;
+      cursor: default;
+      background: #fff;
+      position: relative;
+    }
+    td.cell:focus { outline: none; }
+    td.cell.selected {
+      outline: 2px solid #217346;
+      outline-offset: -1px;
+      z-index: 2;
+      background: #fff;
+    }
+    td.cell.a1-cell {
+      cursor: pointer;
+    }
+    td.cell.a1-cell:hover {
+      background: #e8f4ed;
+    }
+    td.cell.a1-cell.selected {
+      outline: 2px solid #217346;
+      outline-offset: -1px;
+    }
+
+    /* ─── STATUS BAR ──────────────────────────────────── */
+    #status-bar {
+      height: 22px;
+      background: #217346;
+      border-top: 1px solid #1a5c38;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    #status-bar .status-text {
+      color: #fff;
+      font-size: 11px;
+    }
+    #status-bar .status-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #status-bar .zoom-control {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      color: #fff;
+    }
+    #status-bar .zoom-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #status-bar .zoom-label { font-size: 11px; color: #fff; min-width: 36px; text-align: center; }
+    #status-bar .zoom-slider {
+      width: 60px;
+      height: 4px;
+      accent-color: #fff;
+    }
+
+    /* ─── SHEET TABS ──────────────────────────────────── */
+    #sheet-tab-bar {
+      height: 24px;
+      background: #f0f0f0;
+      border-top: 1px solid #c8c8c8;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .sheet-nav-btn {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #555;
+      font-size: 12px;
+      border: none;
+      background: none;
+    }
+    .sheet-nav-btn:hover { color: #000; }
+    .sheet-tab {
+      height: 22px;
+      padding: 0 12px;
+      border: 1px solid #c8c8c8;
+      border-bottom: none;
+      background: #e0e0e0;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      user-select: none;
+      margin-right: 2px;
+      color: #333;
+    }
+    .sheet-tab.active {
+      background: #fff;
+      border-top: 2px solid #217346;
+      color: #000;
+      font-weight: 500;
+    }
+    .add-sheet-btn {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #555;
+      font-size: 16px;
+      border: none;
+      background: none;
+      margin-left: 2px;
+    }
+    .add-sheet-btn:hover { color: #000; }
+
+    /* ─── CONTEXT MENU ──────────────────────────────── */
+    #context-menu {
+      position: fixed;
+      background: #fff;
+      border: 1px solid #c8c8c8;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+      z-index: 9999;
+      display: none;
+      min-width: 160px;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+    .ctx-item {
+      padding: 5px 20px;
+      cursor: pointer;
+      color: #333;
+    }
+    .ctx-item:hover { background: #e8f4ed; color: #217346; }
+    .ctx-sep { border-top: 1px solid #e0e0e0; margin: 3px 0; }
+
+    /* Tooltip for A1 */
+    .a1-tooltip {
+      display: none;
+      position: absolute;
+      bottom: -28px;
+      left: 0;
+      background: #333;
+      color: #fff;
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+      z-index: 100;
+      pointer-events: none;
+    }
+    td.a1-cell:hover .a1-tooltip { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- TITLE BAR -->
+<div id="title-bar">
+  <div class="quick-access">
+    <span title="Save">💾</span>
+    <span title="Undo">↩</span>
+    <span title="Redo">↪</span>
+  </div>
+  <div class="title">VIS RECORD-1 - Excel</div>
+  <div class="window-controls">
+    <span title="Help">?</span>
+    <span title="Ribbon Display">⌄</span>
+    <span title="Minimize">—</span>
+    <span title="Restore">⬜</span>
+    <span class="close" title="Close">✕</span>
+  </div>
+</div>
+
+<!-- RIBBON TABS -->
+<div id="ribbon">
+  <div id="ribbon-tabs">
+    <div class="tab">File</div>
+    <div class="tab active">Home</div>
+    <div class="tab">Insert</div>
+    <div class="tab">Page Layout</div>
+    <div class="tab">Formulas</div>
+    <div class="tab">Data</div>
+    <div class="tab">Review</div>
+    <div class="tab">View</div>
+    <div class="tab">Automate</div>
+    <div class="tab">Developer</div>
+    <div class="tab">Help</div>
+  </div>
+  <div id="ribbon-content">
+    <!-- Clipboard group -->
+    <div class="ribbon-group">
+      <div class="ribbon-row">
+        <button class="ribbon-btn"><div class="icon">📋</div>Paste</button>
+        <div class="ribbon-sep"></div>
+        <div style="display:flex;flex-direction:column;gap:2px;padding:0 2px;">
+          <button class="ribbon-btn-sm" title="Cut">✂</button>
+          <button class="ribbon-btn-sm" title="Copy">⧉</button>
+          <button class="ribbon-btn-sm" title="Format Painter">🖌</button>
+        </div>
+      </div>
+      <div class="ribbon-group-label">Clipboard</div>
+    </div>
+
+    <!-- Font group -->
+    <div class="ribbon-group">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div class="ribbon-row" style="gap:2px;">
+          <select class="font-select" id="font-family">
+            <option>Aptos Narrow</option>
+            <option>Calibri</option>
+            <option>Arial</option>
+            <option>Times New Roman</option>
+            <option>Verdana</option>
+          </select>
+          <select class="font-size-select" id="font-size">
+            <option>8</option><option>9</option><option>10</option>
+            <option selected>11</option><option>12</option>
+            <option>14</option><option>16</option><option>18</option>
+            <option>20</option><option>24</option>
+          </select>
+          <button class="ribbon-btn-sm" title="Increase Font Size">A↑</button>
+          <button class="ribbon-btn-sm" title="Decrease Font Size">A↓</button>
+        </div>
+        <div class="ribbon-row" style="gap:2px;">
+          <button class="ribbon-btn-sm" id="btn-bold" title="Bold" style="font-weight:bold;font-size:13px;">B</button>
+          <button class="ribbon-btn-sm" id="btn-italic" title="Italic" style="font-style:italic;font-size:13px;">I</button>
+          <button class="ribbon-btn-sm" id="btn-underline" title="Underline" style="text-decoration:underline;font-size:13px;">U</button>
+          <div style="width:1px;background:#e0e0e0;height:18px;margin:0 1px;"></div>
+          <button class="ribbon-btn-sm" title="Border">⊞</button>
+          <button class="ribbon-btn-sm" title="Fill Color" style="font-size:10px;">A🎨</button>
+          <button class="ribbon-btn-sm" title="Font Color" style="font-size:10px;color:#e00;">A</button>
+        </div>
+      </div>
+      <div class="ribbon-group-label">Font</div>
+    </div>
+
+    <!-- Alignment group -->
+    <div class="ribbon-group">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div class="ribbon-row" style="gap:2px;">
+          <button class="ribbon-btn-sm" title="Top Align">⊤</button>
+          <button class="ribbon-btn-sm" title="Middle Align">⊟</button>
+          <button class="ribbon-btn-sm" title="Bottom Align">⊥</button>
+          <div style="width:1px;background:#e0e0e0;height:18px;margin:0 1px;"></div>
+          <button class="ribbon-btn-sm" title="Orientation">⟳</button>
+          <button class="ribbon-btn-sm" title="Wrap Text" style="font-size:9px;">Wrap</button>
+        </div>
+        <div class="ribbon-row" style="gap:2px;">
+          <button class="ribbon-btn-sm" title="Align Left" style="font-size:14px;">≡</button>
+          <button class="ribbon-btn-sm" title="Center">⊜</button>
+          <button class="ribbon-btn-sm" title="Align Right">≡</button>
+          <div style="width:1px;background:#e0e0e0;height:18px;margin:0 1px;"></div>
+          <button class="ribbon-btn-sm" title="Decrease Indent">←</button>
+          <button class="ribbon-btn-sm" title="Increase Indent">→</button>
+          <button class="ribbon-btn-sm" title="Merge & Center" style="font-size:9px;">⊞↔</button>
+        </div>
+      </div>
+      <div class="ribbon-group-label">Alignment</div>
+    </div>
+
+    <!-- Number group -->
+    <div class="ribbon-group">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div class="ribbon-row" style="gap:2px;">
+          <select class="font-select" style="width:90px;">
+            <option>General</option>
+            <option>Number</option>
+            <option>Currency</option>
+            <option>Accounting</option>
+            <option>Date</option>
+            <option>Percentage</option>
+          </select>
+        </div>
+        <div class="ribbon-row" style="gap:2px;">
+          <button class="ribbon-btn-sm" style="font-size:10px;">$</button>
+          <button class="ribbon-btn-sm" style="font-size:10px;">%</button>
+          <button class="ribbon-btn-sm" style="font-size:10px;">⁐</button>
+          <button class="ribbon-btn-sm" style="font-size:10px;">.0</button>
+          <button class="ribbon-btn-sm" style="font-size:10px;">0.</button>
+        </div>
+      </div>
+      <div class="ribbon-group-label">Number</div>
+    </div>
+
+    <!-- Styles group -->
+    <div class="ribbon-group">
+      <div class="ribbon-row" style="gap:2px;">
+        <button class="ribbon-btn" style="width:52px;font-size:9px;"><div class="icon">🎨</div>Conditional<br>Formatting</button>
+        <button class="ribbon-btn" style="width:52px;font-size:9px;"><div class="icon">📊</div>Format as<br>Table</button>
+        <button class="ribbon-btn" style="width:42px;font-size:9px;"><div class="icon">🖱</div>Cell<br>Styles</button>
+      </div>
+      <div class="ribbon-group-label">Styles</div>
+    </div>
+
+    <!-- Cells group -->
+    <div class="ribbon-group">
+      <div class="ribbon-row" style="gap:2px;">
+        <button class="ribbon-btn" style="width:38px;font-size:9px;"><div class="icon">➕</div>Insert</button>
+        <button class="ribbon-btn" style="width:38px;font-size:9px;"><div class="icon">🗑</div>Delete</button>
+        <button class="ribbon-btn" style="width:38px;font-size:9px;"><div class="icon">⚙</div>Format</button>
+      </div>
+      <div class="ribbon-group-label">Cells</div>
+    </div>
+
+    <!-- Editing group -->
+    <div class="ribbon-group">
+      <div class="ribbon-row" style="gap:2px;">
+        <button class="ribbon-btn" style="width:38px;font-size:9px;"><div class="icon">Σ</div>AutoSum</button>
+        <button class="ribbon-btn" style="width:34px;font-size:9px;"><div class="icon">⬇</div>Fill</button>
+        <button class="ribbon-btn" style="width:34px;font-size:9px;"><div class="icon">🧹</div>Clear</button>
+        <button class="ribbon-btn" style="width:38px;font-size:9px;"><div class="icon">🔍</div>Sort &<br>Filter</button>
+        <button class="ribbon-btn" style="width:38px;font-size:9px;"><div class="icon">🔎</div>Find &<br>Select</button>
+      </div>
+      <div class="ribbon-group-label">Editing</div>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULA BAR -->
+<div id="formula-bar">
+  <input type="text" id="name-box" value="A1" />
+  <div id="formula-bar-sep"></div>
+  <span id="fx-icon">fx</span>
+  <input type="text" id="formula-input" />
+</div>
+
+<!-- SPREADSHEET -->
+<div id="spreadsheet-wrapper">
+  <div id="spreadsheet-container">
+    <table id="sheet-table">
+      <thead>
+        <tr id="col-header-row">
+          <th class="col-header" style="position:sticky;left:0;z-index:20;"></th>
+          <!-- Column headers A-Z generated by JS -->
+        </tr>
+      </thead>
+      <tbody id="sheet-body">
+        <!-- Rows generated by JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SHEET TAB BAR -->
+<div id="sheet-tab-bar">
+  <button class="sheet-nav-btn">◀◀</button>
+  <button class="sheet-nav-btn">◀</button>
+  <button class="sheet-nav-btn">▶</button>
+  <button class="sheet-nav-btn">▶▶</button>
+  <div class="sheet-tab active">Sheet1</div>
+  <button class="add-sheet-btn">+</button>
+  <div style="flex:1;border-top:1px solid #c8c8c8;align-self:flex-end;height:1px;"></div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="status-bar">
+  <span class="status-text" id="status-msg">Ready</span>
+  <div class="status-right">
+    <span class="status-text">🔢</span>
+    <span class="status-text">📐</span>
+    <span class="status-text">📋</span>
+    <div class="zoom-control">
+      <span class="status-text" style="margin-right:6px;">100%</span>
+      <button class="zoom-btn">−</button>
+      <input type="range" class="zoom-slider" min="10" max="400" value="100" />
+      <button class="zoom-btn">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="context-menu">
+  <div class="ctx-item" onclick="ctxCut()">Cut</div>
+  <div class="ctx-item" onclick="ctxCopy()">Copy</div>
+  <div class="ctx-item" onclick="ctxPaste()">Paste</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item">Insert...</div>
+  <div class="ctx-item">Delete...</div>
+  <div class="ctx-item">Format Cells...</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="hideContextMenu()">Close</div>
+</div>
+
+<script>
+  // ─── CONFIG ────────────────────────────────────────────
+  const NUM_ROWS = 100;
+  const COLS = ['A','B','C','D','E','F','G','H','I','J','K','L','M',
+                 'N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+  const PDF_BASE64 = '__PDF_BASE64__';
+
+  // ─── BUILD COLUMN HEADERS ──────────────────────────────
+  const colHeaderRow = document.getElementById('col-header-row');
+  COLS.forEach(col => {
+    const th = document.createElement('th');
+    th.className = 'col-header';
+    th.textContent = col;
+    th.dataset.col = col;
+    colHeaderRow.appendChild(th);
+  });
+
+  // ─── BUILD ROWS ────────────────────────────────────────
+  const tbody = document.getElementById('sheet-body');
+  for (let r = 1; r <= NUM_ROWS; r++) {
+    const tr = document.createElement('tr');
+    // Row header
+    const rh = document.createElement('td');
+    rh.className = 'row-header';
+    rh.textContent = r;
+    rh.dataset.row = r;
+    tr.appendChild(rh);
+    // Cells
+    COLS.forEach(col => {
+      const td = document.createElement('td');
+      td.className = 'cell';
+      td.id = col + r;
+      td.dataset.row = r;
+      td.dataset.col = col;
+      td.tabIndex = 0;
+      td.contentEditable = 'plaintext-only';
+      if (col === 'A' && r === 1) {
+        td.classList.add('a1-cell');
+        // Add invisible tooltip hint
+        const tip = document.createElement('span');
+        tip.className = 'a1-tooltip';
+        tip.textContent = '📄 Download Document';
+        td.appendChild(tip);
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+
+  // ─── SELECTION STATE ───────────────────────────────────
+  let selectedCell = null;
+  let selectedRow = null;
+  let selectedCol = null;
+
+  function selectCell(td) {
+    if (selectedCell) selectedCell.classList.remove('selected');
+    if (selectedRow) selectedRow.classList.remove('selected');
+    if (selectedCol) selectedCol.classList.remove('selected');
+
+    selectedCell = td;
+    td.classList.add('selected');
+
+    const row = td.dataset.row;
+    const col = td.dataset.col;
+
+    // Highlight row/col headers
+    selectedRow = document.querySelector(`.row-header[data-row="${row}"]`);
+    selectedCol = document.querySelector(`.col-header[data-col="${col}"]`);
+    if (selectedRow) selectedRow.classList.add('selected');
+    if (selectedCol) selectedCol.classList.add('selected');
+
+    document.getElementById('name-box').value = col + row;
+    document.getElementById('formula-input').value = td.innerText;
+    document.getElementById('status-msg').textContent = 'Ready';
+  }
+
+  // Select A1 by default
+  const a1 = document.getElementById('A1');
+  selectCell(a1);
+
+  // ─── CLICK HANDLER ─────────────────────────────────────
+  document.querySelectorAll('td.cell').forEach(td => {
+    td.addEventListener('mousedown', (e) => {
+      selectCell(td);
+    });
+    td.addEventListener('focus', () => {
+      selectCell(td);
+    });
+  });
+
+  // ─── A1 PDF DOWNLOAD ───────────────────────────────────
+  a1.addEventListener('click', (e) => {
+    downloadPDF();
+  });
+
+  function downloadPDF() {
+    try {
+      const binaryStr = atob(PDF_BASE64);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'VIS RECORD-1.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      document.getElementById('status-msg').textContent = 'Downloaded: VIS RECORD-1.pdf';
+      setTimeout(() => {
+        document.getElementById('status-msg').textContent = 'Ready';
+      }, 3000);
+    } catch(err) {
+      console.error('Download failed:', err);
+      document.getElementById('status-msg').textContent = 'Download failed.';
+    }
+  }
+
+  // ─── KEYBOARD NAVIGATION ───────────────────────────────
+  document.addEventListener('keydown', (e) => {
+    if (!selectedCell) return;
+    const row = parseInt(selectedCell.dataset.row);
+    const col = selectedCell.dataset.col;
+    const colIdx = COLS.indexOf(col);
+    let targetId = null;
+
+    if (e.key === 'ArrowRight' && colIdx < COLS.length - 1) {
+      targetId = COLS[colIdx + 1] + row;
+      e.preventDefault();
+    } else if (e.key === 'ArrowLeft' && colIdx > 0) {
+      targetId = COLS[colIdx - 1] + row;
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown' && row < NUM_ROWS) {
+      targetId = col + (row + 1);
+      e.preventDefault();
+    } else if (e.key === 'ArrowUp' && row > 1) {
+      targetId = col + (row - 1);
+      e.preventDefault();
+    } else if (e.key === 'Tab') {
+      if (colIdx < COLS.length - 1) targetId = COLS[colIdx + 1] + row;
+      else if (row < NUM_ROWS) targetId = COLS[0] + (row + 1);
+      e.preventDefault();
+    } else if (e.key === 'Enter') {
+      if (row < NUM_ROWS) targetId = col + (row + 1);
+      e.preventDefault();
+    } else if (e.key === 'Escape') {
+      selectedCell.blur();
+    }
+    if (targetId) {
+      const target = document.getElementById(targetId);
+      if (target) {
+        target.focus();
+        selectCell(target);
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
+  });
+
+  // ─── FORMULA BAR SYNC ──────────────────────────────────
+  const formulaInput = document.getElementById('formula-input');
+  formulaInput.addEventListener('input', () => {
+    if (selectedCell) selectedCell.innerText = formulaInput.value;
+  });
+
+  document.querySelectorAll('td.cell').forEach(td => {
+    td.addEventListener('input', () => {
+      formulaInput.value = td.innerText;
+    });
+  });
+
+  document.getElementById('name-box').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const val = document.getElementById('name-box').value.toUpperCase();
+      const target = document.getElementById(val);
+      if (target) { target.focus(); selectCell(target); }
+      e.preventDefault();
+    }
+  });
+
+  // ─── FORMATTING BUTTONS ────────────────────────────────
+  document.getElementById('btn-bold').addEventListener('click', () => {
+    if (selectedCell) selectedCell.style.fontWeight = selectedCell.style.fontWeight === 'bold' ? '' : 'bold';
+  });
+  document.getElementById('btn-italic').addEventListener('click', () => {
+    if (selectedCell) selectedCell.style.fontStyle = selectedCell.style.fontStyle === 'italic' ? '' : 'italic';
+  });
+  document.getElementById('btn-underline').addEventListener('click', () => {
+    if (selectedCell) {
+      selectedCell.style.textDecoration = selectedCell.style.textDecoration === 'underline' ? '' : 'underline';
+    }
+  });
+
+  // ─── CONTEXT MENU ──────────────────────────────────────
+  const ctxMenu = document.getElementById('context-menu');
+  document.addEventListener('contextmenu', (e) => {
+    const cell = e.target.closest('td.cell');
+    if (cell) {
+      e.preventDefault();
+      selectCell(cell);
+      ctxMenu.style.display = 'block';
+      ctxMenu.style.left = e.clientX + 'px';
+      ctxMenu.style.top = e.clientY + 'px';
+    }
+  });
+  document.addEventListener('click', hideContextMenu);
+  function hideContextMenu() { ctxMenu.style.display = 'none'; }
+  function ctxCut() { document.execCommand('cut'); hideContextMenu(); }
+  function ctxCopy() { document.execCommand('copy'); hideContextMenu(); }
+  function ctxPaste() { document.execCommand('paste'); hideContextMenu(); }
+
+  // ─── RIBBON TABS ───────────────────────────────────────
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // ─── ZOOM SLIDER ───────────────────────────────────────
+  const zoomSlider = document.querySelector('.zoom-slider');
+  zoomSlider.addEventListener('input', () => {
+    const z = zoomSlider.value;
+    document.querySelector('.zoom-label') && (document.querySelector('.zoom-label').textContent = z + '%');
+    document.querySelector('#status-bar .status-text').textContent = 'Zoom: ' + z + '%';
+  });
+</script>
+</body>
+</html>
